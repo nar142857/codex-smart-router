@@ -1,6 +1,6 @@
 name = "explorer"
 description = "Low-cost read-only repository explorer. Use for locating files, symbols, call paths, dependencies, configuration, tests, and existing patterns before implementation."
-model = "gpt-5.6-luna"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 

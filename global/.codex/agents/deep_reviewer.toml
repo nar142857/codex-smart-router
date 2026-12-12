@@ -1,7 +1,7 @@
 name = "deep_reviewer"
 description = "Astra read-only final reviewer for only very high-risk or irreversible changes such as authentication/authorization, payments, destructive migrations, critical security boundaries, or major architecture changes."
-model = "gpt-6-astra"
-model_reasoning_effort = "low"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 
 developer_instructions = """

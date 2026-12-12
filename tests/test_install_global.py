@@ -45,7 +45,7 @@ def assert_smart_router_merge(tc, doc):
     tc.assertNotIn("sandbox_mode", doc["agents"])
     tc.assertIs(doc["agents"]["enabled"], True)
     tc.assertEqual(doc["agents"]["max_concurrent_threads_per_session"], 4)
-    tc.assertEqual(doc["agents"]["default_subagent_model"], "gpt-5.6-luna")
+    tc.assertEqual(doc["agents"]["default_subagent_model"], "gpt-6-luna")
     tc.assertEqual(doc["agents"]["default_subagent_reasoning_effort"], "medium")
     expected_roles = {
         "explorer": "agents/explorer.toml",
@@ -70,27 +70,27 @@ def assert_installed_browser_routing(tc, codex, skills):
                    {"config_file": "agents/browser_operator.toml"})
     expected_models = {
         "browser_operator": "gpt-6.1-terra",
-        "explorer": "gpt-5.6-luna", "researcher": "gpt-5.6-luna",
-        "tester": "gpt-5.6-luna", "fast_worker": "gpt-5.6-luna",
-        "worker": "gpt-5.6-terra", "expert": "gpt-5.6-sol",
-        "reviewer": "gpt-5.6-sol", "deep_reviewer": "gpt-6-astra",
+        "explorer": "gpt-6-luna", "researcher": "gpt-6-luna",
+        "tester": "gpt-6-luna", "fast_worker": "gpt-6-luna",
+        "worker": "gpt-6.1-terra", "expert": "gpt-6.2-sol",
+        "reviewer": "gpt-6.2-sol", "deep_reviewer": "gpt-6.3-astra",
     }
     for role, model in expected_models.items():
         profile = tomllib.loads((codex / doc["agents"][role]["config_file"]).read_text(encoding="utf-8"))
         tc.assertEqual(profile["model"], model, role)
+        if role == "deep_reviewer":
+            tc.assertEqual(profile["model_reasoning_effort"], "high")
     skill = (skills / "smart-router" / "SKILL.md").read_text(encoding="utf-8")
     tc.assertIn("browser_operator", skill)
-    tc.assertIn("Keep complex engineering analysis, implementation, and review on the existing routing", skill)
+    tc.assertIn("Root may execute directly", skill)
     instructions_path = codex / "AGENTS.md"
     if not instructions_path.exists():
         instructions_path = codex.parent / "AGENTS.md"
     instructions = instructions_path.read_text(encoding="utf-8")
     for policy in (skill, instructions):
-        tc.assertIn("All tasks requiring computer or browser UI operation must be delegated", policy)
-        tc.assertIn("Root must not operate the UI directly", policy)
-        tc.assertNotIn("Keep trivial or tightly coupled browser steps with Root", policy)
-        tc.assertNotIn("For delegated browser operation, prefer", policy)
-    tc.assertIn("Root must not take over UI execution or silently substitute another model", skill)
+        tc.assertIn("Only one agent controls a given UI session", policy)
+        tc.assertIn("simple UI steps", policy)
+        tc.assertNotIn("Root must not operate the UI directly", policy)
 
 
 class MergeConfigTest(unittest.TestCase):

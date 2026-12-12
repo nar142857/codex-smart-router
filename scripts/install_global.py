@@ -19,7 +19,7 @@ MANAGED_END = "# --- End Smart Router managed block ---"
 MANAGED_AGENTS = {
     "enabled": True,
     "max_concurrent_threads_per_session": 4,
-    "default_subagent_model": "gpt-5.6-luna",
+    "default_subagent_model": "gpt-6-luna",
     "default_subagent_reasoning_effort": "medium",
 }
 MANAGED_AGENT_ROLE_CONFIGS = {
@@ -268,7 +268,7 @@ def main():
         backups_dir.mkdir(parents=True, exist_ok=True)
         skill_backup = unique_backup_path(backups_dir / "smart-router")
         shutil.move(str(dst_skill), str(skill_backup))
-    shutil.copytree(src_skill, dst_skill)
+    shutil.copytree(src_skill, dst_skill, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
 
     settings = codex / "smart-router.toml"
     if not settings.exists():

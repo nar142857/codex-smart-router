@@ -1,5 +1,5 @@
 name = "browser_operator"
-description = "Required GPT-6.1 Terra executor for all computer and browser UI operation, including native apps and simple steps. Complex engineering stays on existing roles."
+description = "Execute a substantial independent browser or native-app workflow, including visual verification."
 model = "gpt-6.1-terra"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"

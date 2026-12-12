@@ -1,12 +1,12 @@
 # Codex Smart Router — user-selected Root profile
 # Root/orchestrator: the model selected for the current Codex conversation
-# Cheap/default subagents: GPT-5.6 Luna
+# Cheap/default subagents: GPT-6 Luna
 # If Terra is temporarily unavailable, use the Sol fallback in /fallbacks.
 
 [agents]
 enabled = true
 max_concurrent_threads_per_session = 4
-default_subagent_model = "gpt-5.6-luna"
+default_subagent_model = "gpt-6-luna"
 default_subagent_reasoning_effort = "medium"
 
 [agents.explorer]

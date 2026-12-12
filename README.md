@@ -5,35 +5,35 @@
 ## 角色映射
 
 ```text
-Current conversation model -> Root (engineering decisions and non-UI work)
+Current conversation model -> Root
 
-Engineering roles are optional; UI execution must be delegated:
-Luna  -> explorer / researcher / tester / fast_worker
-Terra -> worker
-gpt-6.1-terra -> browser_operator (all computer/browser UI execution required)
-Sol   -> expert / reviewer
-Astra -> deep_reviewer (exceptional high-risk review only)
+Optional roles for independent work
+gpt-6-luna -> explorer / researcher / tester / fast_worker
+gpt-6.1-terra -> worker
+gpt-6.1-terra -> browser_operator
+gpt-6.2-sol -> expert / reviewer
+gpt-6.3-astra -> deep_reviewer (high effort, high-risk review only)
 ```
 
-这张图是委派发生时的角色映射，不是固定拓扑或执行流水线。电脑和浏览器 UI 操作必须委派；其它研发工作由 Root 判断是否存在独立、边界清楚且值得委派的子任务，没有则直接完成。
+Root 使用当前会话模型，直接处理简单、顺序依赖强或需要共享状态的工作。按收益选择独立子任务。
 
 ## 路由原则
 
 - Root：用户在 Codex 对话框模型选择器中选什么模型，该对话就用什么模型做 Root；包括 Astra 在内的 Root 都可以直接完成分析、实现、测试、Review 和整合。
-- 对于非 UI 研发工作，只委派边界清楚、可独立交付且工作量足以覆盖上下文传递、协调和整合成本的子任务。非 UI 小任务、顺序依赖强或紧密耦合的工作由 Root 完成。
+- 委派前评估上下文交接、协调和验收成本。未指定模型时，通用子代理默认使用 GPT-6 Luna，推理强度为 medium。
 - 不要求固定代理数量，也不要求 explorer → worker → tester → reviewer 的角色流水线。运行时并发上限只是容量限制，不是启动目标。
 - 委派发生时，优先用 Luna 做聚焦搜索、研究、验证和明确的小改动；Terra 做常规实现；Sol 做困难实现或有必要的独立 Review。
-- 所有需要操作电脑或浏览器 UI 的任务，都必须委派给 `browser_operator`（`gpt-6.1-terra`）子代理执行，包括原生应用、截图、点击、输入、滚动、页面导航、表单和 UI 验证。简单、顺序依赖强或紧密耦合的 UI 步骤也不例外；Root 即使用相同模型，也不能直接执行 UI 操作。
-- 混合任务由 Root 保留研发判断，将全部 UI 执行交给 Terra 子代理；复杂研发分析、实现和 Review 保留原路由，`worker` 等现有角色模型不变。无需操作 UI 的 Shell 命令、代码编辑、API 和连接器调用仍按原路由处理，适用时优先使用专用工具。
-- 若该角色、模型、UI 工具或并发名额不可用，报告阻塞并等待或请用户决定；Root 不接管 UI，也不擅自替换模型。UI 强制委派优先于一般的委派成本判断。
+- 简单界面操作可由 Root 直接完成。较长且独立的浏览器或原生应用流程可委派给 browser_operator。同一会话同时只允许一个执行者控制界面。
+- 优先使用合适的专用工具。移交时说明当前状态、授权范围和验收标准，接管后重新核实界面。
+- 若无法委派且用户未限定执行者，Root 可在原有权限下继续。登录、确认和手动接管要求不随委派改变。
 - 额外的 Astra subagent 只用于失败代价很高的独立深度复核；这项限制不影响 Astra 作为 Root 正常工作。
 
 ## 版本要求
 
 建议使用最新 Codex App / Codex CLI。
 
-- GPT-5.6 在 Codex 至少需要较新的 0.144.x 以上版本。
-- 额外的 GPT-6 Astra subagent 仅在实际需要高风险深度复核时才会被调用；用户选择 Astra 作为 Root 时不受此限制。
+- 使用前核对当前账户可用模型。角色文件的固定型号优先于通用子代理默认值。
+- 额外的 GPT-6.3 Astra subagent 仅在实际需要高风险深度复核时才会被调用；用户选择 Astra 作为 Root 时不受此限制。
 
 默认情况下，安装器不会设置或替换 `model`、`model_reasoning_effort`。请直接在 Codex 对话框选择 Root 模型；新对话和当前对话都可独立选择。
 
@@ -68,20 +68,20 @@ irm https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/
 以下命令只设置 Codex 的默认模型。用户在对话框模型选择器中选择的模型始终优先，并成为当前对话的 Root。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/install-remote.sh | bash -s -- --default-model gpt-5.6-terra
+curl -fsSL https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/install-remote.sh | bash -s -- --default-model gpt-6.1-terra
 ```
 
 默认推理强度为 `medium`；需要时可明确指定：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/install-remote.sh | bash -s -- --default-model gpt-5.6-sol --default-reasoning-effort high
+curl -fsSL https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/install-remote.sh | bash -s -- --default-model gpt-6.2-sol --default-reasoning-effort high
 ```
 
 PowerShell（先保存引导脚本再传入参数）：
 
 ```powershell
 irm https://raw.githubusercontent.com/nar142857/codex-smart-router/main/scripts/install-remote.ps1 -OutFile install-remote.ps1
-.\install-remote.ps1 -DefaultModel gpt-5.6-terra
+.\install-remote.ps1 -DefaultModel gpt-6.1-terra
 ```
 
 ## macOS / Linux
@@ -94,7 +94,7 @@ chmod +x scripts/install-global.sh
 ./scripts/install-global.sh
 ```
 
-可选默认模型：`./scripts/install-global.sh --default-model gpt-5.6-terra`。
+可选默认模型：`./scripts/install-global.sh --default-model gpt-6.1-terra`。
 
 安装器会：
 
@@ -114,7 +114,7 @@ cd codex-smart-router
 powershell -ExecutionPolicy Bypass -File .\scripts\install-global.ps1
 ```
 
-可选默认模型：`powershell -ExecutionPolicy Bypass -File .\scripts\install-global.ps1 -DefaultModel gpt-5.6-terra`。
+可选默认模型：`powershell -ExecutionPolicy Bypass -File .\scripts\install-global.ps1 -DefaultModel gpt-6.1-terra`。
 
 安装完成后**完全退出并重启 Codex App / CLI**。
 
@@ -160,11 +160,11 @@ repo/
 
 ## 任务结束时的 Token 用量报告
 
-安装后默认开启，但不会为普通单 Agent 任务额外输出。只有本轮实际使用 `$smart-router` 进行路由，或产生过有用量记录的 subagent 时，Root 才会在最终回复中附加本次 root turn 的快照，分别列出 root 和每个实际运行过的 subagent 的输入、缓存输入、缓存命中率、输出及总 token。子代理名称取自会话元数据中的实际角色（例如 `explorer`、`tester`），不会因为 `turn_context.task_path` 缺失而错误显示为 `root`。
+默认开启。实际路由或有子代理用量时，运行已安装的 `scripts/token_report.py`，普通单代理任务跳过。优先按 CODEX_THREAD_ID 定位当前会话，未指定线程时按工作目录选择最近的主会话。按本轮 ID 筛选记录，使用响应 ID 去重。快照生成后才发送的最终回复不在统计内。
 
-报告还会显示两类估算：`估算 Credits` 是按模型 token 费率换算的 Codex credit 参考值，`任务占比` 是该 agent 占本任务估算 credits 的比例。`预算占比` 需要你显式设置一个预算分母才会显示；它不是账户剩余额度，因为本地会话日志不含套餐上限或实时余额。`估算 API 费用` 是按 OpenAI 公开 API 单价计算的美元等价值，仅用于比较，不是订阅或 Codex 的账单。费率在包内固定为 2026-09-08 的参考值，未知模型显示 `N/A`。由于快照生成在最终回复之前，最终回复本身消耗的 token 不包含在该表中；缓存输入已包含在输入 token 内。
+默认按代理展示总 Token、预估 Credits、任务占比和 API 等价费用。添加 `--detailed` 可查看输入、缓存命中、输出和预算占比。也可用 `--root-turn-id` 指定轮次。估算采用 [OpenAI 标准 API 费率](https://developers.openai.com/api/docs/pricing) 和 [Codex Credits 标准费率](https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing)，本轮更新于 2026-12-13。未知模型费用和含未知模型的任务占比显示 N/A。实际套餐、加速模式和其他优惠以账单为准。
 
-如果希望用你的内部额度预算查看“预算占比”，在全局 `~/.codex/smart-router.toml` 或项目 `.codex/smart-router.toml` 中增加正数（项目级优先）：
+可在 smart-router.toml 设置预算分母，例如
 
 ```toml
 quota_budget_credits = 1000
@@ -192,11 +192,11 @@ token_usage_report = false
 
 ```text
 当前对话选中模型 -> Root / 规划 / 决策 / 整合
-Root 可以直接完成非 UI 工作
-电脑和浏览器 UI 操作一律委派给 GPT-6.1 Terra 子代理
+Root 可以直接完成常规开发和简单 UI 操作
+同一个 UI 会话同时只有一名执行者
 其它研发工作仅当子任务独立、边界清楚且工作量足够时委派
 委派的聚焦搜索/验证 -> Luna
-必须委派的电脑和浏览器 UI 执行 -> browser_operator / gpt-6.1-terra
+独立的复杂 UI 流程可委派给 browser_operator / gpt-6.1-terra
 委派的常规实现 -> Terra
 委派的困难实现或重要 Review -> Sol
 额外的极高风险深度复核 -> Astra
@@ -210,7 +210,7 @@ Root 可以直接完成非 UI 工作
 $smart-router
 
 实现完整的支付退款功能。
-由 Root 先确认边界并推进；电脑和浏览器 UI 操作一律交给 GPT-6.1 Terra 子代理执行。
+由 Root 先确认边界并推进。独立的复杂界面流程可交给浏览器代理。
 其它研发工作只有存在可独立交付、工作量足够的子任务时才委派。
 不要固定代理数量，也不要套用角色流水线。
 需要委派时，根据实际难度选择 Luna、Terra 或 Sol；仅在失败代价很高且独立复核有明显价值时使用额外的 Astra deep reviewer。
@@ -254,7 +254,7 @@ $smart-router
 | `tester` | Luna | workspace-write | 测试、lint、typecheck、build |
 | `fast_worker` | Luna | workspace-write | 非常明确的低风险小改动 |
 | `worker` | Terra | workspace-write | 委派的常规实现 |
-| `browser_operator` | `gpt-6.1-terra` | workspace-write | 所有电脑和浏览器 UI 操作（强制委派） |
+| `browser_operator` | `gpt-6.1-terra` | workspace-write | 独立的浏览器或桌面操作流程 |
 | `expert` | Sol | workspace-write | 困难实现、Debug、算法/并发/性能 |
 | `reviewer` | Sol | read-only | 独立代码 Review |
 | `deep_reviewer` | Astra | read-only | 仅失败代价很高的独立复核 |
@@ -263,7 +263,7 @@ $smart-router
 
 # Root 模型选择
 
-在 Codex 对话框的模型选择器中选择模型，即可决定该对话的 Root。Root 可以直接完成非 UI 工作，电脑和浏览器 UI 操作必须交给 GPT-6.1 Terra 子代理执行；Smart Router 不会因为 Root 是 Astra 就把日常工作机械地委派出去。只有委派本身值得时，才按 Luna、Terra、Sol 和 Astra 的角色映射选择 subagent。
+在 Codex 模型选择器中指定当前会话的 Root。更换主模型时，已固定型号的子代理保持原有配置。更新角色后在新会话核验。
 
 ---
 
@@ -272,7 +272,7 @@ $smart-router
 如果出现类似：
 
 ```text
-Unknown model gpt-5.6-luna for spawn_agent
+Unknown model gpt-6-luna for spawn_agent
 ```
 
 或 subagent Luna 返回 404：

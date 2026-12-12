@@ -1,6 +1,6 @@
 name = "fast_worker"
 description = "Lowest-cost implementation agent for simple, bounded, low-risk coding changes with a clear existing pattern."
-model = "gpt-5.6-luna"
+model = "gpt-6-luna"
 model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 

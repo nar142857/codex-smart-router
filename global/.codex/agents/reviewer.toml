@@ -1,6 +1,6 @@
 name = "reviewer"
 description = "Independent high-capability code reviewer. Use for medium/high-risk changes, cross-cutting features, public API changes, or before finalizing substantial work."
-model = "gpt-5.6-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 

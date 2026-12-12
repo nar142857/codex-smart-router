@@ -20,12 +20,10 @@
 - Add/update targeted tests for behavior changes.
 - Prefer focused validation first; expand only when risk requires it.
 
-## Multi-agent routing
-Use `$smart-router` for every task requiring computer or browser UI operation. For engineering work, use it only when a concrete subtask has enough independent work to justify delegation.
+## Smart Router
 
-- Root is the model selected for the current Codex conversation and may complete non-UI work directly; computer and browser UI execution is delegated as required below.
-- Keep small, sequential, and tightly coupled non-UI work with Root. Do not require a fixed number of agents or an explorer/worker/tester/reviewer sequence.
-- For delegated work, prefer Luna for focused discovery, research, validation, or obvious small edits; Terra for normal implementation; Sol for difficult implementation or justified independent review.
-- All tasks requiring computer or browser UI operation must be delegated to a browser_operator subagent using gpt-6.1-terra. The subagent executes every UI step, including simple, sequential, or tightly coupled steps; Root must not operate the UI directly, even when Root uses the same model. Keep complex engineering analysis, implementation, and review on the existing routing.
-- Use an additional Astra agent only for exceptional high-risk independent review; this does not restrict Astra when it is Root.
-- Respect the host concurrency limit as a ceiling, not a target. Root integrates and validates delegated results.
+Keep the selected Root model. Handle small, sequential or tightly coupled work, including simple UI steps, directly.
+Use `$smart-router` to delegate independent work when it improves quality, time or total usage. There is no minimum agent count or required role sequence.
+For a substantial independent UI workflow, prefer `browser_operator` (gpt-6.1-terra). Only one agent controls a given UI session at a time.
+Reserve extra Astra agents for exceptional high-risk review. This restriction does not apply to Astra Root. Root integrates and verifies results.
+Only if this turn actually used the `$smart-router` skill to route work or a subagent logged usage, run the installed skill’s `scripts/token_report.py` before replying and append its Markdown unchanged when enabled. Do not generate a token report for an ordinary single-agent task.
